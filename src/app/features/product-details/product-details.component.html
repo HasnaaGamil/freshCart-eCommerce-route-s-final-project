@@ -1,0 +1,501 @@
+@if (isLoading()) {
+  <div class="px-6 py-8">
+    <div class="h-5 w-72 animate-pulse rounded bg-slate-100"></div>
+    <div class="mt-8 grid gap-6 lg:grid-cols-4">
+      <div class="h-[40rem] animate-pulse rounded-2xl bg-slate-100"></div>
+      <div class="h-[40rem] animate-pulse rounded-2xl bg-slate-100 lg:col-span-3"></div>
+    </div>
+  </div>
+} @else if (hasError() || !product()) {
+  <div class="flex flex-col items-center px-6 py-24 text-center">
+    <h1 class="text-2xl font-bold text-slate-900">Product not found</h1>
+    <p class="mt-3 text-slate-500">We couldn't load this product. It may have been removed.</p>
+    <a routerLink="/shop" class="mt-8 rounded-xl bg-green-600 px-8 py-4 font-semibold text-white hover:bg-green-700">
+      Back to Shop
+    </a>
+  </div>
+} @else if (product(); as p) {
+  <!-- ============ Breadcrumb ============ -->
+  <nav aria-label="Breadcrumb" class="px-6 py-5 text-slate-600">
+    <ol class="flex flex-wrap items-center gap-3">
+      <li>
+        <a routerLink="/" class="inline-flex items-center gap-2 hover:text-green-600">
+          <i class="fa-solid fa-house text-sm"></i> Home
+        </a>
+      </li>
+      <li aria-hidden="true"><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></li>
+      <li>
+        <a [routerLink]="['/categories', p.category._id]" class="hover:text-green-600">{{ p.category.name }}</a>
+      </li>
+      @if (subcategory(); as sub) {
+        <li aria-hidden="true"><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></li>
+        <li>
+          <a
+            routerLink="/shop"
+            [queryParams]="{ category: p.category._id, subcategory: sub._id }"
+            class="hover:text-green-600"
+            >{{ sub.name }}</a
+          >
+        </li>
+      }
+      <li aria-hidden="true"><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></li>
+      <li class="text-slate-900" aria-current="page">{{ p.title }}</li>
+    </ol>
+  </nav>
+
+  <!-- ============ Gallery + info ============ -->
+  <section class="grid gap-6 px-6 lg:grid-cols-4">
+    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+      <app-product-gallery [images]="galleryImages()" [alt]="p.title" />
+    </div>
+
+    <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8 lg:col-span-3">
+      <!-- Tags -->
+      <div class="flex flex-wrap gap-2 text-sm">
+        <span class="rounded-full bg-green-50 px-4 py-1.5 text-green-700">{{ p.category.name }}</span>
+        <span class="rounded-full bg-slate-100 px-4 py-1.5 text-slate-700">{{ p.brand.name }}</span>
+      </div>
+
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{{ p.title }}</h1>
+
+      <!-- Rating -->
+      <div class="mt-3 flex items-center gap-3 text-slate-500">
+        <span class="flex gap-0.5 text-lg text-yellow-400" role="img" [attr.aria-label]="'Rated ' + p.ratingsAverage + ' out of 5'">
+          @for (filled of stars(); track $index) {
+            <i class="fa-star" [class]="filled ? 'fa-solid' : 'fa-regular'"></i>
+          }
+        </span>
+        <span>{{ p.ratingsAverage | number: '1.0-1' }} ({{ p.ratingsQuantity }} reviews)</span>
+      </div>
+
+      <!-- Price -->
+      <div class="mt-5 flex flex-wrap items-center gap-4">
+        <span class="text-4xl font-bold text-slate-900">{{ unitPrice() | number: '1.0-0' }} EGP</span>
+        @if (discountPercent()) {
+          <span class="text-xl text-slate-400 line-through">{{ p.price | number: '1.0-0' }} EGP</span>
+          <span class="rounded-full bg-red-500 px-4 py-1.5 text-sm font-semibold text-white">
+            Save {{ discountPercent() }}%
+          </span>
+        }
+      </div>
+
+      <!-- Stock -->
+      <div class="mt-6">
+        @if (inStock()) {
+          <span class="inline-flex items-center gap-2 rounded-full bg-green-50 px-4 py-2 text-green-700">
+            <span class="h-2 w-2 rounded-full bg-green-500"></span> In Stock
+          </span>
+        } @else {
+          <span class="inline-flex items-center gap-2 rounded-full bg-red-50 px-4 py-2 text-red-600">
+            <span class="h-2 w-2 rounded-full bg-red-500"></span> Out of Stock
+          </span>
+        }
+      </div>
+
+      <hr class="my-6 border-slate-100" />
+
+      <p class="text-lg text-slate-600">{{ p.description }}</p>
+
+      <!-- Quantity -->
+      <div class="mt-8">
+        <p class="mb-3 font-medium text-slate-800">Quantity</p>
+        <div class="flex items-center gap-5">
+          <div class="inline-flex items-center rounded-xl border-2 border-slate-200">
+            <button
+              type="button"
+              class="h-14 w-14 text-lg text-slate-500 hover:text-green-600 disabled:opacity-40"
+              aria-label="Decrease quantity"
+              [disabled]="quantity() <= 1"
+              (click)="decrease()"
+            >
+              <i class="fa-solid fa-minus"></i>
+            </button>
+            <span class="w-14 text-center text-lg font-medium" aria-live="polite">{{ quantity() }}</span>
+            <button
+              type="button"
+              class="h-14 w-14 text-lg text-slate-700 hover:text-green-600 disabled:opacity-40"
+              aria-label="Increase quantity"
+              [disabled]="quantity() >= p.quantity"
+              (click)="increase()"
+            >
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+          <span class="text-slate-500">{{ p.quantity }} available</span>
+        </div>
+      </div>
+
+      <!-- Total -->
+      <div class="mt-6 flex items-center justify-between rounded-xl bg-slate-50 px-6 py-5">
+        <span class="text-lg text-slate-600">Total Price:</span>
+        <span class="text-3xl font-bold text-green-600">{{ totalPrice() | number: '1.2-2' }} EGP</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <button
+          type="button"
+          class="flex h-16 items-center justify-center gap-3 rounded-xl bg-green-600 text-lg font-semibold text-white shadow-lg shadow-green-600/25 transition hover:bg-green-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+          [disabled]="!inStock()"
+          (click)="addToCart()"
+        >
+          <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+        </button>
+        <button
+          type="button"
+          class="flex h-16 items-center justify-center gap-3 rounded-xl bg-slate-900 text-lg font-semibold text-white transition hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+          [disabled]="!inStock()"
+          (click)="buyNow()"
+        >
+          <i class="fa-solid fa-bolt"></i> Buy Now
+        </button>
+      </div>
+
+      <div class="mt-4 flex gap-4">
+        <button
+          type="button"
+          class="flex h-16 flex-1 items-center justify-center gap-3 rounded-xl border-2 text-lg font-medium transition"
+          [class]="
+            wishlisted()
+              ? 'border-red-200 bg-red-50 text-red-600'
+              : 'border-slate-200 bg-white text-slate-700 hover:border-red-200 hover:text-red-600'
+          "
+          [attr.aria-pressed]="wishlisted()"
+          (click)="toggleWishlist()"
+        >
+          <i class="fa-heart" [class]="wishlisted() ? 'fa-solid' : 'fa-regular'"></i>
+          {{ wishlisted() ? 'In Wishlist' : 'Add to Wishlist' }}
+        </button>
+        <button
+          type="button"
+          class="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border-2 border-slate-200 text-slate-700 transition hover:border-green-300 hover:text-green-600"
+          aria-label="Share product"
+          (click)="share()"
+        >
+          <i class="fa-solid fa-share-nodes"></i>
+          @if (linkCopied()) {
+            <span class="absolute -top-10 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-1.5 text-xs text-white" role="status">
+              Link copied
+            </span>
+          }
+        </button>
+      </div>
+
+      <!-- Perks -->
+      <ul class="mt-8 grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-3">
+        <li class="flex items-center gap-3">
+          <span class="flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-600"><i class="fa-solid fa-truck"></i></span>
+          <span class="leading-tight"><span class="block font-medium text-slate-900">Free Delivery</span><span class="text-sm text-slate-500">Orders over 500 EGP</span></span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-600"><i class="fa-solid fa-rotate-right"></i></span>
+          <span class="leading-tight"><span class="block font-medium text-slate-900">30 Days Return</span><span class="text-sm text-slate-500">Money back</span></span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-600"><i class="fa-solid fa-shield-halved"></i></span>
+          <span class="leading-tight"><span class="block font-medium text-slate-900">Secure Payment</span><span class="text-sm text-slate-500">100% Protected</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ Tabs ============ -->
+  <section class="mx-6 mt-6 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+    <div class="flex overflow-x-auto border-b border-slate-100" role="tablist">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="flex shrink-0 items-center gap-2.5 border-b-2 px-6 py-4 text-lg transition"
+          [class]="
+            activeTab() === tab.id
+              ? 'border-green-600 bg-green-50/50 text-green-600'
+              : 'border-transparent text-slate-600 hover:text-green-600'
+          "
+          [attr.aria-selected]="activeTab() === tab.id"
+          (click)="activeTab.set(tab.id)"
+        >
+          <i class="fa-solid {{ tab.icon }} text-sm"></i>
+          {{ tab.label }}@if (tab.id === 'reviews') { ({{ p.ratingsQuantity }}) }
+        </button>
+      }
+    </div>
+
+    <div class="p-6 sm:p-8" role="tabpanel">
+      @switch (activeTab()) {
+        <!-- ---------- Details ---------- -->
+        @case ('details') {
+          <h2 class="text-xl font-bold text-slate-900">About this Product</h2>
+          <p class="mt-4 text-lg text-slate-600">{{ p.description }}</p>
+
+          <div class="mt-8 grid gap-6 lg:grid-cols-2">
+            <div class="rounded-xl bg-slate-50 p-6">
+              <h3 class="text-lg font-semibold text-slate-900">Product Information</h3>
+              <dl class="mt-4 space-y-3">
+                <div class="flex justify-between gap-4"><dt class="text-slate-500">Category</dt><dd class="text-slate-900">{{ p.category.name }}</dd></div>
+                @if (subcategory(); as sub) {
+                  <div class="flex justify-between gap-4"><dt class="text-slate-500">Subcategory</dt><dd class="text-slate-900">{{ sub.name }}</dd></div>
+                }
+                <div class="flex justify-between gap-4"><dt class="text-slate-500">Brand</dt><dd class="text-slate-900">{{ p.brand.name }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-slate-500">Items Sold</dt><dd class="text-slate-900">{{ p.sold }}+ sold</dd></div>
+              </dl>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 p-6">
+              <h3 class="text-lg font-semibold text-slate-900">Key Features</h3>
+              <ul class="mt-4 space-y-3">
+                @for (feature of keyFeatures; track feature) {
+                  <li class="flex items-center gap-3 text-slate-700">
+                    <i class="fa-solid fa-check text-green-600"></i> {{ feature }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+
+        <!-- ---------- Reviews ---------- -->
+        @case ('reviews') {
+          <h2 class="text-xl font-bold text-slate-900">Customer Reviews</h2>
+
+          <!-- Summary -->
+          <div class="mt-6 grid items-center gap-8 md:grid-cols-[auto_1fr]">
+            <div class="flex items-center gap-6">
+              <span class="text-5xl font-bold text-slate-900">{{ p.ratingsAverage | number: '1.0-1' }}</span>
+              <div>
+                <span class="flex gap-0.5 text-xl text-yellow-400" aria-hidden="true">
+                  @for (filled of stars(); track $index) {
+                    <i class="fa-star" [class]="filled ? 'fa-solid' : 'fa-regular'"></i>
+                  }
+                </span>
+                <p class="mt-1 text-slate-500">Based on {{ p.ratingsQuantity }} reviews</p>
+              </div>
+            </div>
+
+            <!-- Rating bars -->
+            <div class="w-full max-w-xl space-y-2">
+              @for (row of ratingBreakdown(); track row.star) {
+                <div class="flex items-center gap-3 text-sm">
+                  <span class="flex w-10 shrink-0 items-center gap-1 text-slate-600">
+                    {{ row.star }} <i class="fa-solid fa-star text-xs text-yellow-400"></i>
+                  </span>
+                  <div
+                    class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100"
+                    role="progressbar"
+                    [attr.aria-label]="row.star + ' star reviews'"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    [attr.aria-valuenow]="row.percent"
+                  >
+                    <div
+                      class="h-full rounded-full bg-yellow-400 transition-all duration-500"
+                      [style.width.%]="row.percent"
+                    ></div>
+                  </div>
+                  <span class="w-10 shrink-0 text-right text-slate-500">{{ row.percent }}%</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Write a review -->
+          @if (!myReview() || editingId()) {
+          <div class="mt-8 rounded-xl bg-slate-50 p-6">
+            <h3 class="text-lg font-semibold text-slate-900">{{ editingId() ? 'Edit Your Review' : 'Write a Review' }}</h3>
+
+            <div class="mt-4 flex items-center gap-1" role="radiogroup" aria-label="Your rating" (mouseleave)="hoverRating.set(0)">
+              @for (n of starRange; track n) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="text-3xl text-yellow-400 transition hover:scale-110"
+                  [attr.aria-checked]="newRating() === n"
+                  [attr.aria-label]="n + (n === 1 ? ' star' : ' stars')"
+                  (mouseenter)="hoverRating.set(n)"
+                  (click)="newRating.set(n)"
+                >
+                  <i class="fa-star" [class]="n <= (hoverRating() || newRating()) ? 'fa-solid' : 'fa-regular'"></i>
+                </button>
+              }
+              @if (newRating()) {
+                <span class="ml-3 text-slate-500">{{ newRating() }}/5</span>
+              }
+            </div>
+
+            <textarea
+              rows="4"
+              class="mt-4 w-full resize-y rounded-xl border-2 border-slate-200 bg-white p-4 text-slate-800 outline-none transition focus:border-green-500"
+              placeholder="Share your experience with this product..."
+              aria-label="Your review"
+              [value]="reviewText()"
+              (input)="onReviewInput($event)"
+            ></textarea>
+
+            @if (submitError(); as err) {
+              <p class="mt-3 text-sm text-red-600" role="alert">{{ err }}</p>
+            }
+            @if (submitSuccess()) {
+              <p class="mt-3 text-sm text-green-600" role="status">Thanks! Your review was added.</p>
+            }
+
+            <div class="mt-4 flex flex-wrap gap-3">
+              <button
+                type="button"
+                class="inline-flex h-12 items-center gap-2 rounded-xl bg-green-600 px-8 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                [disabled]="submitting()"
+                (click)="submitReview()"
+              >
+                @if (submitting()) {
+                  <i class="fa-solid fa-spinner fa-spin"></i> {{ editingId() ? 'Updating...' : 'Submitting...' }}
+                } @else if (editingId()) {
+                  <i class="fa-solid fa-check"></i> Update Review
+                } @else {
+                  <i class="fa-solid fa-paper-plane"></i> Submit Review
+                }
+              </button>
+              @if (editingId()) {
+                <button
+                  type="button"
+                  class="inline-flex h-12 items-center rounded-xl border-2 border-slate-200 bg-white px-6 font-medium text-slate-700 transition hover:border-slate-300"
+                  [disabled]="submitting()"
+                  (click)="cancelEdit()"
+                >
+                  Cancel
+                </button>
+              }
+            </div>
+          </div>
+          } @else {
+            @if (submitError(); as err) {
+              <p class="mt-6 text-sm text-red-600" role="alert">{{ err }}</p>
+            }
+            @if (submitSuccess()) {
+              <p class="mt-6 text-sm text-green-600" role="status">Your review was saved.</p>
+            }
+          }
+
+          <!-- Reviews list -->
+          <div class="mt-8 space-y-4">
+            @if (reviewsLoading()) {
+              @for (i of [1, 2, 3]; track i) {
+                <div class="h-24 animate-pulse rounded-xl bg-slate-100"></div>
+              }
+            } @else if (reviewsError()) {
+              <div class="rounded-xl bg-red-50 p-6 text-center text-red-600">
+                Couldn't load reviews.
+                <button type="button" class="ml-2 font-semibold underline" (click)="loadReviews(p._id)">Try again</button>
+              </div>
+            } @else if (reviews().length === 0) {
+              <div class="rounded-xl border border-dashed border-slate-200 p-8 text-center text-slate-500">
+                No reviews yet. Be the first to review this product!
+              </div>
+            } @else {
+              @for (r of reviews(); track r._id) {
+                <article class="rounded-xl border border-slate-100 p-5">
+                  <header class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <span class="flex h-11 w-11 items-center justify-center rounded-full bg-green-50 font-semibold text-green-700">
+                        {{ reviewerInitial(r) }}
+                      </span>
+                      <div class="leading-tight">
+                        <p class="font-medium text-slate-900">
+                          {{ reviewerName(r) }}
+                          @if (isMine(r)) {
+                            <span class="ml-2 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700">Your review</span>
+                          }
+                        </p>
+                        <p class="text-sm text-slate-400">{{ r.createdAt | date: 'mediumDate' }}</p>
+                      </div>
+                    </div>
+                    <span class="flex gap-0.5 text-yellow-400" role="img" [attr.aria-label]="'Rated ' + r.rating + ' out of 5'">
+                      @for (n of starRange; track n) {
+                        <i class="fa-star" [class]="n <= r.rating ? 'fa-solid' : 'fa-regular'"></i>
+                      }
+                    </span>
+                  </header>
+                  <p class="mt-3 text-slate-600">{{ r.review }}</p>
+                  @if (isMine(r) && editingId() !== r._id) {
+                    <div class="mt-4 flex gap-3 border-t border-slate-100 pt-4 text-sm">
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-slate-700 transition hover:border-green-300 hover:text-green-600"
+                        (click)="startEdit(r)"
+                      >
+                        <i class="fa-solid fa-pen"></i> Edit
+                      </button>
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-slate-700 transition hover:border-red-200 hover:text-red-600 disabled:opacity-50"
+                        [disabled]="deletingId() === r._id"
+                        (click)="deleteReview(r)"
+                      >
+                        @if (deletingId() === r._id) {
+                          <i class="fa-solid fa-spinner fa-spin"></i> Deleting...
+                        } @else {
+                          <i class="fa-solid fa-trash"></i> Delete
+                        }
+                      </button>
+                    </div>
+                  }
+                </article>
+              }
+            }
+          </div>
+        }
+
+        <!-- ---------- Shipping & Returns ---------- -->
+        @case ('shipping') {
+          <div class="grid gap-6 lg:grid-cols-2">
+            <div class="rounded-xl bg-green-50 p-6">
+              <div class="flex items-center gap-4">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-green-600 text-xl text-white">
+                  <i class="fa-solid fa-truck"></i>
+                </span>
+                <h3 class="text-xl font-semibold text-slate-900">Shipping Information</h3>
+              </div>
+              <ul class="mt-5 space-y-3">
+                @for (item of shippingInfo; track item) {
+                  <li class="flex items-center gap-3 text-slate-700">
+                    <i class="fa-solid fa-check text-green-600"></i> {{ item }}
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-green-50 p-6">
+              <div class="flex items-center gap-4">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-green-600 text-xl text-white">
+                  <i class="fa-solid fa-rotate-right"></i>
+                </span>
+                <h3 class="text-xl font-semibold text-slate-900">Returns &amp; Refunds</h3>
+              </div>
+              <ul class="mt-5 space-y-3">
+                @for (item of returnsInfo; track item) {
+                  <li class="flex items-center gap-3 text-slate-700">
+                    <i class="fa-solid fa-check text-green-600"></i> {{ item }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-6 flex items-start gap-4 rounded-xl bg-slate-50 p-6">
+            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xl text-slate-600">
+              <i class="fa-solid fa-shield-halved"></i>
+            </span>
+            <div>
+              <h3 class="text-lg font-semibold text-slate-900">Buyer Protection Guarantee</h3>
+              <p class="mt-1 text-slate-600">
+                Get a full refund if your order doesn't arrive or isn't as described. We ensure your shopping
+                experience is safe and secure.
+              </p>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </section>
+
+  <!-- ============ You may also like ============ -->
+  <app-related-products [product]="p" />
+}

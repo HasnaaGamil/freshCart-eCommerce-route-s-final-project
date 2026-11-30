@@ -1,0 +1,73 @@
+<section class="relative isolate overflow-hidden bg-slate-50/60 px-6 py-16 sm:py-20">
+  <!-- Floating produce -->
+  @for (d of decor; track $index) {
+    <i
+      class="float pointer-events-none absolute -z-10 fa-solid text-green-200"
+      [class]="d.pos + ' ' + d.size"
+      [style.animation-delay]="d.delay"
+      aria-hidden="true"
+    ></i>
+  }
+
+  <div class="mx-auto max-w-3xl text-center">
+    <!-- Cart card + 404 badge -->
+    <div class="relative mx-auto h-[196px] w-[268px] rounded-3xl bg-gradient-to-br from-white to-green-50 shadow-xl shadow-green-100/80">
+      <span class="flex h-full w-full items-center justify-center text-7xl text-green-300" aria-hidden="true">
+        <i class="fa-solid fa-cart-shopping"></i>
+      </span>
+      <span
+        class="absolute -right-7 -top-5 flex h-[90px] w-[90px] items-center justify-center rounded-full bg-green-600 text-2xl font-extrabold text-white shadow-lg ring-8 ring-white/70"
+        aria-hidden="true"
+      >
+        404
+      </span>
+    </div>
+
+    <!-- dots with a little smile -->
+    <div class="mt-9 flex items-center justify-center gap-3" aria-hidden="true">
+      <span class="blink h-2.5 w-2.5 rounded-full bg-green-400"></span>
+      <span class="h-3 w-9 rounded-b-full border-b-2 border-green-500"></span>
+      <span class="blink h-2.5 w-2.5 rounded-full bg-green-500" style="animation-delay: 0.5s"></span>
+    </div>
+
+    <h1 class="mt-10 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">Oops! Nothing Here</h1>
+    <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-500">
+      Looks like this page went out of stock! Don't worry, there's plenty more fresh content to explore.
+    </p>
+
+    <!-- Actions -->
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+      <a
+        routerLink="/"
+        class="inline-flex items-center gap-3 rounded-xl bg-green-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-green-600/25 transition hover:bg-green-700 active:scale-[0.98]"
+      >
+        <i class="fa-solid fa-house"></i> Go to Homepage
+      </a>
+      <button
+        type="button"
+        class="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-8 py-4 text-lg font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50 active:scale-[0.98]"
+        (click)="goBack()"
+      >
+        <i class="fa-solid fa-arrow-left"></i> Go Back
+      </button>
+    </div>
+
+    <!-- Popular destinations -->
+    <nav aria-label="Popular destinations" class="mx-auto mt-14 max-w-2xl rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+      <p class="text-sm font-medium uppercase tracking-wider text-slate-400">Popular Destinations</p>
+      <ul class="mt-4 flex flex-wrap items-center justify-center gap-3">
+        @for (d of destinations; track d.link; let first = $first) {
+          <li>
+            <a
+              [routerLink]="d.link"
+              class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-medium transition"
+              [class]="first ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-slate-100 text-slate-600 hover:bg-green-50 hover:text-green-700'"
+            >
+              <i class="fa-solid text-sm" [class]="d.icon"></i> {{ d.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</section>

@@ -1,0 +1,82 @@
+<section class="px-5 py-10">
+    <div>
+    @if (variant() === 'compact') {
+        <app-section-title title="Shop By" highlight="Category">
+        <a
+            routerLink="/categories"
+            class="flex items-center gap-2 font-medium text-green-600 transition hover:text-green-700 hover:underline"
+        >
+            View All Categories
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+        </app-section-title>
+    }
+    <!-- Same side margin as the section title so the cards line up with it -->
+    <div [class.mx-6]="variant() === 'compact'">
+    @if (isLoading()) {
+        <div
+        class="grid grid-cols-2 gap-5 sm:grid-cols-3"
+        [class]="variant() === 'detailed' ? 'lg:grid-cols-5' : 'md:grid-cols-4 lg:grid-cols-6'"
+        >
+        @for (n of skeletons; track n) {
+            <div class="animate-pulse rounded-xl bg-slate-100" [class]="variant() === 'detailed' ? 'h-80' : 'h-48'"></div>
+        }
+        </div>
+    } @else if (hasError()) {
+        <p class="py-10 text-center text-slate-500">Couldn't load categories. Please try again.</p>
+    } @else if (variant() === 'compact') {
+        <!-- ============ Compact: home section ============ -->
+        <div class="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        @for (category of categories(); track category._id) {
+            <a
+            [routerLink]="['/categories', category._id]"
+            class="group flex flex-col items-center gap-4 rounded-xl border border-slate-100 bg-white px-4 py-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+            <img
+                [src]="category.image"
+                [alt]="category.name"
+                loading="lazy"
+                class="h-24 w-24 rounded-full bg-slate-100 object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <span class="text-center text-lg text-slate-800 transition-colors group-hover:text-green-600">
+                {{ category.name }}
+            </span>
+            </a>
+        } @empty {
+            <p class="col-span-full py-10 text-center text-slate-500">No categories found.</p>
+        }
+        </div>
+    } @else {
+        <!-- ============ Detailed: all categories page ============ -->
+        <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+        @for (category of categories(); track category._id) {
+            <a
+            [routerLink]="['/categories', category._id]"
+            class="group flex flex-col rounded-xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-green-300 hover:shadow-lg focus-visible:border-green-300 focus-visible:shadow-lg"
+            >
+            <img
+                [src]="category.image"
+                [alt]="category.name"
+                loading="lazy"
+                class="aspect-square w-full rounded-lg bg-slate-100 object-cover"
+            />
+
+            <div class="mt-5 flex min-h-14 flex-col items-center gap-1.5 text-center">
+                <h3 class="font-semibold text-slate-900 transition-colors group-hover:text-green-600">
+                {{ category.name }}
+                </h3>
+                <span
+                class="flex items-center gap-1.5 text-sm text-green-600 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                >
+                View Subcategories <i class="fa-solid fa-arrow-right text-xs"></i>
+                </span>
+            </div>
+            </a>
+        } @empty {
+            <p class="col-span-full py-10 text-center text-slate-500">No categories found.</p>
+        }
+        </div>
+    }
+    </div>
+    </div>
+</section>

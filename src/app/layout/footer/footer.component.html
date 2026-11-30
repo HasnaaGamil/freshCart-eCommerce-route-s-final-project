@@ -1,0 +1,92 @@
+<footer>
+  <!-- ============ Features strip ============ -->
+  <section class="bg-green-50">
+    <div class="mx-auto grid gap-6 px-5 py-7 sm:grid-cols-2 lg:grid-cols-4">
+      @for (f of features; track f.title) {
+        <div class="flex items-center gap-4">
+          <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
+            <i class="fa-solid {{ f.icon }}"></i>
+          </span>
+          <div class="leading-snug">
+            <p class="font-semibold text-slate-900">{{ f.title }}</p>
+            <p class="text-sm text-slate-500">{{ f.text }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ============ Main footer ============ -->
+  <section class="bg-[#111827] text-slate-400">
+    <div class="mx-auto grid gap-12 px-5 pb-14 pt-14 lg:grid-cols-[2.2fr_repeat(4,1fr)]">
+      <!-- Brand -->
+      <div>
+        <a routerLink="/" class="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5">
+          <i class="fa-solid fa-cart-shopping text-2xl text-green-600"></i>
+          <span class="text-2xl font-bold tracking-tight text-slate-900">FreshCart</span>
+        </a>
+
+        <p class="mt-8 max-w-md leading-7">
+          FreshCart is your one-stop destination for quality products. From fashion to electronics, we bring you the
+          best brands at competitive prices with a seamless shopping experience.
+        </p>
+
+        <ul class="mt-6 space-y-3">
+          <li class="flex items-center gap-3">
+            <i class="fa-solid fa-phone w-4 text-green-500"></i>
+            <a href="tel:+18001234567" class="hover:text-white">+1 (800) 123-4567</a>
+          </li>
+          <li class="flex items-center gap-3">
+            <i class="fa-solid fa-envelope w-4 text-green-500"></i>
+            <a href="mailto:support@freshcart.com" class="hover:text-white">support&#64;freshcart.com</a>
+          </li>
+          <li class="flex items-center gap-3">
+            <i class="fa-solid fa-location-dot w-4 text-green-500"></i>
+            <span>123 Commerce Street, New York, NY 10001</span>
+          </li>
+        </ul>
+
+        <div class="mt-8 flex gap-4">
+          @for (s of socials; track s.label) {
+            <a
+              [href]="s.url"
+              [attr.aria-label]="s.label"
+              class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-slate-300 transition hover:bg-green-600 hover:text-white"
+            >
+              <i [class]="s.icon"></i>
+            </a>
+          }
+        </div>
+      </div>
+
+      <!-- Link columns -->
+      @for (col of columns; track col.title) {
+        <nav [attr.aria-label]="col.title">
+          <h3 class="text-xl font-semibold text-white">{{ col.title }}</h3>
+          <ul class="mt-6 space-y-4">
+            @for (link of col.links; track link.label) {
+              <li>
+                <a [routerLink]="link.path" class="transition hover:text-green-500">{{ link.label }}</a>
+              </li>
+            }
+          </ul>
+        </nav>
+      }
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="border-t border-slate-800">
+      <div class="mx-auto flex flex-col items-center justify-between gap-3 px-5 py-5 text-slate-500 sm:flex-row">
+        <p>&copy; {{ year }} FreshCart. All rights reserved.</p>
+        <ul class="flex items-center gap-6">
+          @for (p of payments; track p) {
+            <li class="flex items-center gap-2">
+              <i class="fa-solid fa-credit-card"></i>
+              {{ p }}
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</footer>

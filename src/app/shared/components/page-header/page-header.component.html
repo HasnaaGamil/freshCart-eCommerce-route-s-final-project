@@ -1,0 +1,37 @@
+<header class="bg-gradient-to-br px-6 pb-10 pt-12 text-white sm:pb-12 sm:pt-16" [class]="gradient()">
+  <nav aria-label="Breadcrumb" class="text-sm">
+    <ol class="flex flex-wrap items-center gap-2">
+      <li>
+        <a routerLink="/" class="text-white/75 transition hover:text-white">Home</a>
+      </li>
+      @for (item of parents(); track item.link) {
+        <li class="text-white/50" aria-hidden="true">/</li>
+        <li>
+          <a [routerLink]="item.link" class="text-white/75 transition hover:text-white">{{ item.label }}</a>
+        </li>
+      }
+      <li class="text-white/50" aria-hidden="true">/</li>
+      <li class="font-medium" aria-current="page">{{ crumb() }}</li>
+    </ol>
+  </nav>
+
+  <div class="mt-6 flex items-center gap-5">
+    <span
+      class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-2xl shadow-lg shadow-black/10 sm:h-[82px] sm:w-[82px] sm:text-3xl"
+      aria-hidden="true"
+    >
+      @if (image()) {
+        <img [src]="image()" alt="" class="h-11 w-11 rounded-md bg-white object-cover sm:h-[46px] sm:w-[46px]" />
+      } @else {
+        <i class="fa-solid {{ icon() }}"></i>
+      }
+    </span>
+
+    <div class="leading-tight">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-5xl">{{ title() }}</h1>
+      @if (subtitle()) {
+        <p class="mt-2 text-base text-white/85 sm:text-lg">{{ subtitle() }}</p>
+      }
+    </div>
+  </div>
+</header>

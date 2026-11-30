@@ -1,0 +1,166 @@
+<app-page-header
+  crumb="Contact Us"
+  title="Contact Us"
+  subtitle="We'd love to hear from you. Get in touch with our team."
+  icon="fa-headset"
+/>
+
+<div class="grid items-start gap-8 bg-slate-50/60 px-6 py-10 lg:grid-cols-3">
+  <!-- ============ Left: contact info ============ -->
+  <aside class="space-y-5 lg:col-span-1">
+    @for (card of infoCards; track card.title) {
+      <section class="flex gap-5 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-green-50 text-xl text-green-600" aria-hidden="true">
+          <i class="fa-solid" [class]="card.icon"></i>
+        </span>
+        <div class="min-w-0">
+          <h2 class="text-lg font-semibold text-slate-900">{{ card.title }}</h2>
+          <div class="mt-1 space-y-0.5 text-slate-600">
+            @for (line of card.lines; track line) {
+              <p>{{ line }}</p>
+            }
+          </div>
+          @if (card.link) {
+            <a [href]="card.link.href" class="mt-2 inline-block break-all font-medium text-green-600 hover:text-green-700">
+              {{ card.link.label }}
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Follow Us</h2>
+      <ul class="mt-5 flex gap-3">
+        @for (s of socials; track s.label) {
+          <li>
+            <a
+              [href]="s.href"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-green-600 hover:text-white"
+              [attr.aria-label]="s.label"
+            >
+              <i class="fa-brands" [class]="s.icon"></i>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  </aside>
+
+  <!-- ============ Right: form + help ============ -->
+  <div class="space-y-6 lg:col-span-2">
+    <section class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex items-center gap-4">
+        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-green-50 text-xl text-green-600" aria-hidden="true">
+          <i class="fa-solid fa-headset"></i>
+        </span>
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Send us a Message</h2>
+          <p class="text-slate-500">Fill out the form and we'll get back to you</p>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-5" novalidate>
+        @if (result(); as r) {
+          <p
+            class="flex items-start gap-2 rounded-xl px-4 py-3 text-sm"
+            [class]="r.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'"
+            role="alert"
+          >
+            <i class="fa-solid mt-0.5" [class]="r.type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+            {{ r.text }}
+          </p>
+        }
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="ct-name" class="font-medium text-slate-800">Full Name</label>
+            <input
+              id="ct-name"
+              type="text"
+              formControlName="name"
+              autocomplete="name"
+              placeholder="John Doe"
+              class="mt-2 h-14 w-full rounded-xl border border-slate-200 px-5 text-slate-800 placeholder:text-slate-400 focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/10"
+              [class.border-red-400]="invalid('name')"
+            />
+            @if (invalid('name')) { <p class="mt-1.5 text-sm text-red-500" role="alert">Please enter your name.</p> }
+          </div>
+
+          <div>
+            <label for="ct-email" class="font-medium text-slate-800">Email Address</label>
+            <input
+              id="ct-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              placeholder="john@example.com"
+              class="mt-2 h-14 w-full rounded-xl border border-slate-200 px-5 text-slate-800 placeholder:text-slate-400 focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/10"
+              [class.border-red-400]="invalid('email')"
+            />
+            @if (invalid('email')) { <p class="mt-1.5 text-sm text-red-500" role="alert">Enter a valid email address.</p> }
+          </div>
+        </div>
+
+        <div>
+          <label for="ct-subject" class="font-medium text-slate-800">Subject</label>
+          <select
+            id="ct-subject"
+            formControlName="subject"
+            class="mt-2 h-14 w-full rounded-xl border border-slate-200 bg-white px-4 text-slate-800 focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/10"
+            [class.border-red-400]="invalid('subject')"
+          >
+            <option value="" disabled>Select a subject</option>
+            @for (s of subjects; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+          @if (invalid('subject')) { <p class="mt-1.5 text-sm text-red-500" role="alert">Please choose a subject.</p> }
+        </div>
+
+        <div>
+          <label for="ct-message" class="font-medium text-slate-800">Message</label>
+          <textarea
+            id="ct-message"
+            rows="5"
+            formControlName="message"
+            placeholder="How can we help you?"
+            class="mt-2 w-full resize-none rounded-xl border border-slate-200 px-5 py-4 text-slate-800 placeholder:text-slate-400 focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/10"
+            [class.border-red-400]="invalid('message')"
+          ></textarea>
+          @if (invalid('message')) { <p class="mt-1.5 text-sm text-red-500" role="alert">Your message should be at least 10 characters.</p> }
+        </div>
+
+        <button
+          type="submit"
+          class="inline-flex h-14 items-center gap-3 rounded-xl bg-green-600 px-8 font-semibold text-white shadow-lg shadow-green-600/25 transition hover:bg-green-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+          [disabled]="isSending()"
+        >
+          @if (isSending()) {
+            <i class="fa-solid fa-spinner fa-spin"></i> Sending...
+          } @else {
+            <i class="fa-solid fa-paper-plane"></i> Send Message
+          }
+        </button>
+      </form>
+    </section>
+
+    <!-- Help center banner -->
+    <section class="flex items-start gap-5 rounded-2xl border border-green-100 bg-green-50 p-6">
+      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-xl text-green-600 shadow-sm" aria-hidden="true">
+        <i class="fa-solid fa-circle-question"></i>
+      </span>
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">Looking for quick answers?</h2>
+        <p class="mt-1 text-slate-600">
+          Check out our Help Center for frequently asked questions about orders, shipping, returns, and more.
+        </p>
+        <a routerLink="/help" class="mt-3 inline-flex items-center gap-2 font-medium text-green-700 hover:text-green-800">
+          Visit Help Center <i class="fa-solid fa-arrow-right text-sm"></i>
+        </a>
+      </div>
+    </section>
+  </div>
+</div>

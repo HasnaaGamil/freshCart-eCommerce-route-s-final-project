@@ -1,0 +1,95 @@
+@if (category(); as cat) {
+  <app-page-header
+    [parents]="[
+      { label: 'Categories', link: '/categories' },
+      { label: cat.name, link: '/categories/' + cat._id }
+    ]"
+    [crumb]="subcategory()?.name ?? cat.name"
+    [title]="subcategory()?.name ?? cat.name"
+    [subtitle]="'Browse products in ' + (subcategory()?.name ?? cat.name)"
+    [image]="cat.image ?? ''"
+  />
+} @else if (brand(); as b) {
+  <app-page-header
+    [parents]="[{ label: 'Brands', link: '/brands' }]"
+    [crumb]="b.name"
+    [title]="b.name"
+    [subtitle]="'Shop ' + b.name + ' products'"
+    [image]="b.image ?? ''"
+  />
+} @else {
+  <app-page-header
+    crumb="All Products"
+    title="All Products"
+    subtitle="Explore our complete product collection"
+    icon="fa-box-open"
+  />
+}
+
+<section class="px-6 py-8">
+  <!-- ============ Active filters ============ -->
+  @if (categoryId() || subcategoryId() || brandId()) {
+    <div class="mb-8 flex flex-wrap items-center gap-3 text-slate-700">
+      <span class="flex items-center gap-2">
+        <i class="fa-solid fa-filter"></i>
+        Active Filters:
+      </span>
+
+      @if (categoryId()) {
+        <span class="inline-flex items-center gap-3 rounded-full bg-green-50 px-4 py-2 text-green-700">
+          <i class="fa-solid fa-layer-group text-sm"></i>
+          {{ category()?.name }}
+          <!-- Removing the category also removes the subcategory (it belongs to it); the brand stays -->
+          <a
+            routerLink="/shop"
+            [queryParams]="{ brand: brandId() }"
+            aria-label="Remove category filter"
+            class="text-sm hover:text-green-900"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </a>
+        </span>
+      }
+
+      @if (subcategoryId()) {
+        <span class="inline-flex items-center gap-3 rounded-full bg-green-50 px-4 py-2 text-green-700">
+          <i class="fa-solid fa-folder-open text-sm"></i>
+          {{ subcategory()?.name }}
+          <a
+            routerLink="/shop"
+            [queryParams]="{ category: categoryId(), brand: brandId() }"
+            aria-label="Remove subcategory filter"
+            class="text-sm hover:text-green-900"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </a>
+        </span>
+      }
+
+      @if (brandId()) {
+        <span class="inline-flex items-center gap-3 rounded-full bg-violet-50 px-4 py-2 text-violet-700">
+          <i class="fa-solid fa-tags text-sm"></i>
+          {{ brand()?.name }}
+          <a
+            routerLink="/shop"
+            [queryParams]="{ category: categoryId(), subcategory: subcategoryId() }"
+            aria-label="Remove brand filter"
+            class="text-sm hover:text-violet-900"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </a>
+        </span>
+      }
+
+      <a routerLink="/shop" class="text-slate-600 underline underline-offset-2 hover:text-green-600">Clear all</a>
+    </div>
+  }
+
+  <app-product-list
+    [categoryId]="categoryId()"
+    [subcategoryId]="subcategoryId()"
+    [brandId]="brandId()"
+    [showCount]="true"
+    (productsLoaded)="onProductsLoaded($event)"
+  />
+</section>
